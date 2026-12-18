@@ -1,0 +1,37 @@
+# Override for self-hosting against an existing PostgreSQL 17 instance instead
+# of the bundled `postgres` service. Layer it on top of the base file:
+#
+#   docker compose -f docker-compose.selfhost.yml \
+#                  -f docker-compose.selfhost.external-db.yml up -d
+#
+# Required in .env:
+#   EXTERNAL_DATABASE_URL=postgres://user:pass@host:5432/multica?sslmode=disable
+#
+# This is deliberately a separate variable from DATABASE_URL: the default .env
+# carries a localhost DATABASE_URL meant for source development, which must not
+# silently redirect a bundled-database install.
+#
+# If your PostgreSQL container lives on another Docker network, attach the
+# backend to it by uncommenting the networks blocks below and using the
+# container name as the host in EXTERNAL_DATABASE_URL.
+#
+# Requires Docker Compose v2.24+ (the `!reset` tag). The database needs the
+# `pgcrypto` and `pg_trgm` extensions; see SELF_HOSTING_ADVANCED.md.
+
+services:
+  postgres:
+    # Drops the bundled database service entirely.
+    profiles: ["bundled-db-disabled"]
+
+  backend:
+    depends_on: !reset []
+    environment:
+      DATABASE_URL: ${EXTERNAL_DATABASE_URL:?EXTERNAL_DATABASE_URL must be set when using docker-compose.selfhost.external-db.yml}
+    # networks:
+    #   - default
+    #   - existing_pg_net
+
+# networks:
+#   existing_pg_net:
+#     external: true
+#     name: <network of your PostgreSQL container>

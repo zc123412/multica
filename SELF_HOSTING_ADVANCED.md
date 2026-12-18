@@ -519,7 +519,25 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 ```
 
-Set `DATABASE_URL` in your `.env` and remove the `postgres` service from the compose file.
+Set `EXTERNAL_DATABASE_URL` in your `.env`, then layer the external-database
+override on top of the base compose file. It drops the bundled `postgres`
+service and points the backend at your database:
+
+```env
+EXTERNAL_DATABASE_URL=postgres://user:password@my-postgres:5432/multica?sslmode=disable
+```
+
+```bash
+docker compose -f docker-compose.selfhost.yml \
+  -f docker-compose.selfhost.external-db.yml up -d
+```
+
+`EXTERNAL_DATABASE_URL` is separate from `DATABASE_URL` on purpose: the default
+`.env` ships a localhost `DATABASE_URL` for source development. The override
+needs Docker Compose v2.24+. If your PostgreSQL container is on another Docker
+network, attach the backend to it using the commented `networks` blocks in the
+override file and use the container name as the host. The `make selfhost*`
+targets use only the base file, so run the command above directly.
 
 ### Running Migrations Manually
 
