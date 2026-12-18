@@ -534,9 +534,10 @@ docker compose -f docker-compose.selfhost.yml \
 
 `EXTERNAL_DATABASE_URL` is separate from `DATABASE_URL` on purpose: the default
 `.env` ships a localhost `DATABASE_URL` for source development. The override
-needs Docker Compose v2.24+. If your PostgreSQL container is on another Docker
-network, attach the backend to it using the commented `networks` blocks in the
-override file and use the container name as the host. The `make selfhost*`
+needs Docker Compose v2.24+. The backend joins the Docker network of your
+PostgreSQL container (set `EXTERNAL_DB_NETWORK` to its name; use the container
+name as the host in the URL, never `localhost`: inside the backend container
+that points at itself). The network must already exist. The `make selfhost*`
 targets use only the base file, so run the command above directly.
 
 ### Running Migrations Manually
